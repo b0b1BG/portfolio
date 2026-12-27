@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bobi Krstev</title>
+<meta name="description" content="Bobi Krstev's portfolio: a walk up the Riemann zeta function. Fifteen rooms at the first fifteen zeros, and the primes at the end.">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b0c'/%3E%3Cpath d='M16 2v28' stroke='%23ece6d8' stroke-width='2'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23ece6d8'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/old-standard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/zeta.js">
+<link rel="modulepreload" href="js/site.js">
+<link rel="modulepreload" href="js/ink.js">
+<script>
+  // Hold the plain page back for a moment so it does not flash before the
+  // script takes over. If the script never arrives, the plain page shows.
+  document.documentElement.classList.add('boot');
+  setTimeout(() => document.documentElement.classList.remove('boot'), 2000);
+</script>
+<script type="module" src="js/main.js" onerror="document.documentElement.classList.remove('boot')"></script>
+</head>
+<body>
+
+<nav class="menu" id="menu" aria-label="Rooms">
+  <details>
+    <summary>menu</summary>
+    <ol>
+      <li><a href="#calculus">Calculus</a></li>
+      <li><a href="#real-analysis">Real analysis</a></li>
+      <li><a href="#linear-algebra">Linear algebra</a></li>
+      <li><a href="#abstract-algebra">Abstract algebra</a></li>
+      <li><a href="#category-theory">Category theory</a></li>
+      <li><a href="#geometry">Geometry</a></li>
+      <li><a href="#algorithms">Algorithms</a></li>
+      <li><a href="#physics">Physics</a></li>
+      <li><a href="#linear-regression">Linear regression</a></li>
+      <li><a href="#classification">Classification</a></li>
+      <li><a href="#gradient-descent">Gradient descent</a></li>
+      <li><a href="#neural-networks">Neural networks</a></li>
+      <li><a href="#embeddings">Embeddings</a></li>
+      <li><a href="#attention">Attention</a></li>
+      <li><a href="#language-model">A tiny language model</a></li>
+    </ol>
+  </details>
+</nav>
+
+<main>
+
+<header class="intro" id="intro">
+  <h1>Bobi Krstev</h1>
+  <p class="scroll">scroll</p>
+  <p class="plain">This page normally draws a curve as you scroll, and gives each room something to play with. That part needs JavaScript. The fifteen texts do not.</p>
+</header>
+
+<section class="room" id="calculus" data-t="14.134725" aria-labelledby="h-calculus">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 14.134725i) = 0</p>
+      <h2 id="h-calculus" tabindex="-1">Calculus</h2>
+      <p>Draw a curve, any curve. Then sweep across it from left to right and keep a running total of the area underneath. That total is a second curve.</p>
+      <p>Now ask how steep the second curve is. At every point its slope is the height of the curve you drew. Where your curve is high the area climbs quickly, and where it touches zero the area stands still.</p>
+      <p>This is the fundamental theorem of calculus. It says that adding up and measuring change are the same work, done in opposite directions.</p>
+      <p class="thread"><a href="#gradient-descent">The same slope, used to walk downhill: gradient descent</a></p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room" id="real-analysis" data-t="21.022040" aria-labelledby="h-real-analysis">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 21.022040i) = 0</p>
+      <h2 id="h-real-analysis" tabindex="-1">Real analysis</h2>
+      <p>Analysis is the craft of getting close to something, and of proving that you did.</p>
+      <p>The zeta function begins as a sum, 1 + 1/2<sup><i>s</i></sup> + 1/3<sup><i>s</i></sup> + …, but the sum only works when the real part of <i>s</i> is above 1. On this line it is ½, so the running total circles outward and never settles. Give every second term a minus sign and it does settle, here at exactly zero.</p>
+      <p>“Settles” has a precise meaning. Name any distance ε, however small. From some term onward, every running total stays within ε of the limit.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room" id="linear-algebra" data-t="25.010858" aria-labelledby="h-linear-algebra">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 25.010858i) = 0</p>
+      <h2 id="h-linear-algebra" tabindex="-1">Linear algebra</h2>
+      <p>Fill a symmetric matrix with random numbers and its eigenvalues avoid one another. In 1972 Hugh Montgomery and Freeman Dyson noticed over tea that the zeros of zeta keep their distance in the same way. Nobody knows why.</p>
+      <p>The closest match is a complex relative, the Hermitian matrix. The symmetric kind repels a little less strongly, so you can roll either.</p>
+      <p class="thread"><a href="#embeddings">Vectors again, with letters in them: embeddings</a></p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room" id="abstract-algebra" data-t="30.424876" aria-labelledby="h-abstract-algebra">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 30.424876i) = 0</p>
+      <h2 id="h-abstract-algebra" tabindex="-1">Abstract algebra</h2>
+      <p>Algebra begins again when you forget the numbers and keep the rules. A square can be turned and flipped in eight ways, and any two of them in a row make a third. Those eight moves are a group.</p>
+      <p>Inside it sits a smaller one. A turn after a turn is always a turn, so the four rotations never need the flips.</p>
+      <p>The clock is richer, because it can add as well as multiply. With a prime number of hours, multiplying by anything except zero only shuffles the hours, and it can always be undone. That makes the clock a field.</p>
+      <p class="thread"><a href="#category-theory">Forget even more, and keep only the arrows: category theory</a></p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room" id="category-theory" data-t="32.935062" aria-labelledby="h-category-theory">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 32.935062i) = 0</p>
+      <h2 id="h-category-theory" tabindex="-1">Category theory</h2>
+      <p>Category theory forgets what things are made of and looks only at the arrows between them. Two arrows that meet can be joined into one, and every object has an arrow that stays put. That is the whole definition.</p>
+      <p>A square of arrows commutes when both ways around it always agree. Much of modern mathematics is written as the claim that some square commutes.</p>
+      <p>This site is a category too. The rooms are the objects, and the routes between them are the arrows. An arrow between two whole categories is called a functor.</p>
+      <p class="thread"><a href="#abstract-algebra">One object and arrows that can be undone, which is a group: abstract algebra</a></p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room" id="geometry" data-t="37.586178" aria-labelledby="h-geometry">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 37.586178i) = 0</p>
+      <h2 id="h-geometry" tabindex="-1">Geometry</h2>
+      <p>To a geometer a straight line is a circle that happens to pass through infinity. The map 1/<i>s</i> trades infinity for zero, so it takes the whole critical line and closes it into a circle.</p>
+      <p>The line is the scrollbar at the edge of this page. Bend it. It is the real one, and every room moves with it and still opens from where it lands.</p>
+      <p>The bend is half a turn of the Riemann sphere, so every stage in between is a perfect circle too.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room" id="algorithms" data-t="40.918719" aria-labelledby="h-algorithms">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 40.918719i) = 0</p>
+      <h2 id="h-algorithms" tabindex="-1">Algorithms</h2>
+      <p>Here are two ways to find every prime up to <i>N</i>. Trial division takes each number and tries to divide it by 2, by 3, by 4, until something fits or the square root is reached.</p>
+      <p>The sieve of Eratosthenes never divides at all. It takes each prime and crosses out its multiples. Whatever is left standing is prime.</p>
+      <p>Both are correct. The sieve needs about <i>N</i> log log <i>N</i> steps, while trial division needs closer to <i>N</i><sup>3/2</sup> / log <i>N</i>. The difference comes from the question being asked, not from the speed of the machine.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room" id="physics" data-t="43.327073" aria-labelledby="h-physics">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 43.327073i) = 0</p>
+      <h2 id="h-physics" tabindex="-1">Physics</h2>
+      <p>Put drops of ink in syrup between two cylinders and turn the inner one. The drops smear until they are gone. Turn it back by the same amount and they return.</p>
+      <p>In a very thick fluid nothing coasts. The motion depends only on where the wall is now, so undoing the wall undoes the ink. A thin fluid has inertia. It keeps moving after the wall stops, breaks into eddies, and forgets the way home.</p>
+      <p>The text on this page travels between rooms by the same trick.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room ml" id="linear-regression" data-t="48.005151" aria-labelledby="h-linear-regression">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 48.005151i) = 0</p>
+      <h2 id="h-linear-regression" tabindex="-1">Linear regression</h2>
+      <p>Give every point a square, as wide as the point is far from the line. The best line is the one that makes the total area of the squares as small as it can be.</p>
+      <p>Squares punish distance twice over, so a single point far away can drag the whole line with it. Count plain distance instead and the line hardly notices.</p>
+      <p>Then hand the line some prime numbers. It has never heard of the prime number theorem, but it finds the slope the theorem predicts.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room ml" id="classification" data-t="49.773832" aria-labelledby="h-classification">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 49.773832i) = 0</p>
+      <h2 id="h-classification" tabindex="-1">Classification</h2>
+      <p>A classifier has one job, which is to say which side a point is on. Everything it has learned is in the boundary it draws. The boundary is the model.</p>
+      <p>Logistic regression draws a straight one, and shades the page by how sure it is. Nearest neighbours draws no line at all. It asks the closest dots to vote, and a ragged coastline appears.</p>
+      <p>No straight line can cut a ring from its centre. Add one more input, the distance from the middle, and the page bends into a bowl that a flat cut can divide.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room ml" id="gradient-descent" data-t="52.970321" aria-labelledby="h-gradient-descent">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 52.970321i) = 0</p>
+      <h2 id="h-gradient-descent" tabindex="-1">Gradient descent</h2>
+      <p>Learning is walking downhill in fog. You cannot see the valley. You can only feel which way the ground slopes under your feet, and take a step.</p>
+      <p>The size of the step is the hard part. Too small and you crawl. Too large and you leap over the valley and off the map.</p>
+      <p>Momentum remembers which way it was going, and Adam gives each direction a step of its own. None of the three can tell you whether a deeper valley lies behind the next hill.</p>
+      <p class="thread"><a href="#calculus">Where the slope comes from: calculus</a></p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room ml" id="neural-networks" data-t="56.446248" aria-labelledby="h-neural-networks">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 56.446248i) = 0</p>
+      <h2 id="h-neural-networks" tabindex="-1">Neural networks</h2>
+      <p>This network has 1,186 adjustable numbers and one job: given the height <i>t</i>, say where the curve is. It trains here in the page, on the stretch of curve that leads up to this room.</p>
+      <p>Where it has seen examples it becomes very good. One step past them it goes wrong, and it goes wrong smoothly, with nothing in its answer to warn you.</p>
+      <p>Fitting is not the same as understanding. The formula for this curve fits on one line, and the network never finds it.</p>
+      <p>Look inside and each neuron has learned one simple shape. The curve is a sum of those shapes, and switching one off bends the whole answer.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room ml" id="embeddings" data-t="59.347044" aria-labelledby="h-embeddings">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 59.347044i) = 0</p>
+      <h2 id="h-embeddings" tabindex="-1">Embeddings</h2>
+      <p>A machine cannot do arithmetic on a letter, so it gives each one a place. In the small language model at the end of this wing, every character is a point with 32 coordinates.</p>
+      <p>The points begin at random. Nobody tells the model what a vowel is. It moves the points while it learns to guess the next letter, and letters that are used in the same way drift together.</p>
+      <p>Here the 32 coordinates are flattened to two, so some of the distances are lost. The similarity you measure between two characters uses all 32.</p>
+      <p class="thread"><a href="#linear-algebra">How a cloud of numbers gets its directions: linear algebra</a></p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room ml" id="attention" data-t="60.831779" aria-labelledby="h-attention">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 60.831779i) = 0</p>
+      <h2 id="h-attention" tabindex="-1">Attention</h2>
+      <p>To guess the next letter, a model has to look back. Attention is how it chooses where. Each letter asks a question, each earlier letter offers an answer, and the best matches are mixed together.</p>
+      <p>The arcs show how the model in the next room divides its attention. The weights for each letter always add up to one.</p>
+      <p>One rule matters most. No letter may look ahead, because the letter ahead is the answer.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="room ml" id="language-model" data-t="65.112544" aria-labelledby="h-language-model">
+  <div class="inner">
+    <div class="words">
+      <p class="zero">ζ(½ + 65.112544i) = 0</p>
+      <h2 id="h-language-model" tabindex="-1">A tiny language model</h2>
+      <p>A language model does one thing. It reads what is there and guesses the next character. Then it reads that too, and guesses again.</p>
+      <p>This one learned from the words of this site and from <cite>Flatland</cite>, a novel from 1884 about a square who discovers the third dimension. It runs here, in your browser.</p>
+      <p>It has picked up short words, spaces and a taste for capitals, but not spelling. The large models you have heard of do the same thing with far more of everything.</p>
+      <p class="caption">About 13,000 parameters. It has no idea what it is saying.</p>
+    </div>
+    <div class="play"></div>
+  </div>
+</section>
+
+<section class="ending" id="ending" aria-labelledby="h-ending">
+  <h2 id="h-ending" tabindex="-1">The primes</h2>
+  <div class="told">
+    <p>Each room left one wave behind, −cos(γ ln <i>x</i>), where γ is the height of its zero. One wave looks like nothing. Added together, all fifteen peak at or beside every prime up to 23. The quieter bumps at 4, 8 and 9 belong there, because powers of primes show up too, more faintly.</p>
+    <p id="missing" hidden></p>
+    <p id="last-word" hidden></p>
+  </div>
+  <div class="caption">
+    <p>The collapse before this is a stylized 2D effect, not a simulation. It nods to two announcements from 2026 that a 3D fluid can blow up in finite time. OpenAI, in September: with a smooth outside force (<a href="https://arxiv.org/abs/2611.41379">simplified proof by Lei and Ren</a>). Alpöge and Buckmaster, in November: with no outside force.</p>
+    <p class="plain">Every zero on this page is on the critical line, and so is every other one. Levent Alpöge announced a proof of the Riemann hypothesis on 20 November 2026, found with the AI system Claude and checked in Lean. See the <a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">Lean community’s verification</a>.</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

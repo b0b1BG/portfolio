@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Train the tiny language model</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  main > * + * { margin-top: 1rem; }
+  canvas { display: block; width: 100%; height: 220px; }
+  pre { min-height: 9em; }
+</style>
+</head>
+<body>
+<!-- Not linked from the site. Serve the folder, open this page, and put the
+     downloaded files in data/. It reads the room texts out of index.html and
+     Flatland (Edwin A. Abbott, 1884, public domain) out of data/flatland.txt. -->
+<main>
+  <h1 style="font-size:3rem">Train the tiny language model</h1>
+  <p>First check the gradients, then train. Keep this tab in front. It takes about half an hour, and it ends with five checkpoints and a model.json to save into <code>data/</code>.</p>
+  <div class="controls">
+    <button class="btn" id="check">check the gradients</button>
+    <button class="btn" id="train">train</button>
+  </div>
+  <canvas id="loss" role="img" aria-label="Training loss"></canvas>
+  <p class="readout" id="now">Nothing has run yet.</p>
+  <pre id="log"></pre>
+  <div class="controls" id="files"></div>
+</main>
+<script type="module">
+import { CHARS, SIZE } from './js/ml/model.js';
+import { corpus, checkGradient, createTrainer, CHECKPOINTS } from './js/ml/train.js';
+
+const $ = (id) => document.getElementById(id);
+const log = (s) => { $('log').textContent += `${s}\n`; };
+
+$('check').onclick = () => {
+  const worst = checkGradient();
+  for (const [name, e] of Object.entries(worst)) log(`${name.padEnd(9)} relative error ${e.toExponential(1)}`);
+  log(Math.max(...Object.values(worst)) < 1e-5 ? 'The gradients are right.\n' : 'THE GRADIENTS ARE WRONG. Do not train.\n');
+};
+
+function save(name, data, type) {
+  const a = document.createElement('a');
+  a.className = 'btn'; a.download = name; a.textContent = name;
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  $('files').append(a);
+}
+
+$('train').onclick = async () => {
+  $('train').disabled = true;
+  const [html, book] = await Promise.all(['index.html', 'data/flatland.txt'].map((f) => fetch(f).then((r) => r.text())));
+  const total = CHECKPOINTS.at(-1); const every = total / 300;
+  const trainer = createTrainer(corpus(html, book), { steps: total });
+  const history = []; const checkpoints = []; let smooth = null;
+  const keep = () => {
+    const file = `step-${String(trainer.done).padStart(5, '0')}.bin`;
+    save(file, trainer.flat.slice(), 'application/octet-stream');
+    checkpoints.push({ step: trainer.done, file, loss: +trainer.test().toFixed(3) });
+    log(`${trainer.done}: ${trainer.write('The ', 120, 0.7)}`);
+  };
+  keep();
+  const tick = () => {
+    const until = performance.now() + 40;
+    while (performance.now() < until && trainer.done < total) {
+      const l = trainer.step();
+      smooth = smooth == null ? l : smooth * 0.98 + l * 0.02;
+      if (trainer.done % every === 0) history.push(+smooth.toFixed(3));
+      if (CHECKPOINTS.includes(trainer.done)) keep();
+    }
+    $('now').textContent = `Step ${trainer.done} of ${total}, loss ${smooth.toFixed(3)}`;
+    draw(history);
+    if (trainer.done < total) setTimeout(tick); else save('model.json', JSON.stringify({ characters: CHARS, parameters: SIZE, checkpoints, every, history }), 'application/json');
+  };
+  tick();
+};
+
+function draw(history) {
+  const c = $('loss'); c.width = c.clientWidth; c.height = c.clientHeight;
+  const x = c.getContext('2d'); x.strokeStyle = '#c98500'; x.lineWidth = 2; x.beginPath();
+  history.forEach((v, i) => x.lineTo((i / 300) * c.width, c.height - ((v - 1) / 3.2) * c.height));
+  x.stroke();
+}
+</script>
+</body>
+</html>
