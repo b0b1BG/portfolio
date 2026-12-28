@@ -1,4 +1,4 @@
-import { site, stage, button, choice, controls, readout, crosshair, gauss, clamp, el, reduced } from '../site.js';
+import { site, stage, button, choice, controls, readout, crosshair, gauss, clamp, reduced } from '../site.js';
 
 const VISITS = 4;
 
@@ -38,7 +38,6 @@ export default function mount(root, { isOpen }) {
   const blinker = button(row, 'blink', () => (timer ? stop() : start()), { 'aria-pressed': 'false' });
   button(row, 'another patch', fresh);
   const out = readout(root, { role: 'status' });
-  root.append(el('p', { class: 'note' }, 'This sky is made up. The real one is on the site.'));
 
   function start() {
     timer = setInterval(() => { if (isOpen()) pick((visit + 1) % VISITS); else stop(); }, reduced.matches ? 1200 : 420);
