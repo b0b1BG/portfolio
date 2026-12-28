@@ -49,13 +49,5 @@ export function createSound(visited) {
     osc.start(); osc.stop(now + 1.7);
   }
 
-  toggle();
-  const gestures = ['pointerup', 'click', 'keydown'];
-  const wake = () => { if (on) ctx.resume(); };
-  gestures.forEach((type) => addEventListener(type, wake, true));
-  ctx.addEventListener('statechange', () => {
-    if (ctx.state === 'running') gestures.forEach((type) => removeEventListener(type, wake, true));
-  });
-
   return { get on() { return on; }, add: tone, pluck, toggle };
 }

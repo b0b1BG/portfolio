@@ -16,7 +16,7 @@ export function createKeys({ sound, step, room, lasso }) {
   help.addEventListener('click', (e) => { if (e.target === help) help.close(); });
   document.body.append(help);
 
-  const soundButton = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'true', onclick: toggleSound }, 'sound on');
+  const soundButton = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', onclick: toggleSound }, 'sound off');
   document.querySelector('#menu .tools').append(
     el('li', { class: 'gap' }, soundButton),
     el('li', { class: 'gap' }, el('button', { type: 'button', class: 'btn', onclick: () => help.showModal() }, 'keys')),
