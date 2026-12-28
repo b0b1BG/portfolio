@@ -1,6 +1,3 @@
-// Faint ink threads between rooms that share an idea. Each one is a link in the
-// room's text, drawn as far as the other room's zero on the rail.
-
 import { ZEROS } from './zeta.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -29,7 +26,6 @@ export function createThreads({ roomEls, rail }) {
   });
 
   return {
-    /** `open` is the room at rest, or −1. */
     draw(open, alpha) {
       const straight = rail.bend < 0.02;
       svg.style.opacity = straight ? alpha : 0;

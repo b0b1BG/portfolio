@@ -1,12 +1,9 @@
-// Eigenvalue gaps of random matrices against gaps between zeros.
-
 import { site, stage, button, choice, controls, readout, count, el, gauss } from '../site.js';
 
 const SIZE = 40;
 const BIN = 0.2;
 const BINS = 16;
 
-/** Eigenvalues of a real symmetric matrix: Householder, then implicit QL. */
 export function eigenvalues(A) {
   const n = A.length;
   const a = A.map((r) => Float64Array.from(r));
@@ -61,10 +58,8 @@ export function eigenvalues(A) {
   return d.sort();
 }
 
-/** Gaps between the zeros up to `top`, each divided by the local average. */
 export function zeroGaps(top) {
   const theta = (t) => (t / 2) * Math.log(t / (2 * Math.PI)) - t / 2 - Math.PI / 8 + 1 / (48 * t);
-  // Riemann–Siegel: a real function with the same zeros, cheap at any height.
   const Z = (t) => {
     const a = Math.sqrt(t / (2 * Math.PI)); const m = Math.floor(a); const p = a - m;
     let s = 0;
@@ -111,7 +106,6 @@ export default function mount(root) {
         ctx.fillRect(X(i * BIN) + 1, Y(v), W / BINS - 2, Y(0) - Y(v));
       });
       ctx.globalAlpha = 1;
-      // Independent points would follow e^{-x} and pile up at zero.
       ctx.strokeStyle = site.dim;
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 5]);
@@ -157,7 +151,6 @@ export default function mount(root) {
       for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) A[i][j] = A[j][i] = i === j ? gauss() * (hermitian ? 1 : Math.SQRT2) : gauss() * scale;
       let ev;
       if (hermitian) {
-        // A + iB has the eigenvalues of the real matrix (A −B; B A), twice each.
         const M = Array.from({ length: 2 * n }, () => new Float64Array(2 * n));
         for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
           const b = i === j ? 0 : gauss() * scale;
@@ -166,7 +159,6 @@ export default function mount(root) {
         }
         ev = eigenvalues(M).filter((_, i) => i % 2 === 0);
       } else ev = eigenvalues(A);
-      // Wigner's semicircle gives the average spacing at each place.
       for (let i = n >> 2; i < (3 * n) >> 2; i++) {
         const mid = (ev[i] + ev[i + 1]) / 2;
         gaps.push((ev[i + 1] - ev[i]) * Math.sqrt(Math.max(0, 4 * n - mid * mid)) / (2 * Math.PI));

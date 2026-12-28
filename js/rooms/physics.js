@@ -1,13 +1,7 @@
-// Ink between two cylinders. The fluid's speed v(r) solves
-//   ∂v/∂t = ν (v″ + v′/r − v/r²)
-// with the inner wall driven by hand. In thick fluid v follows the wall at once
-// and the motion reverses exactly. In thin fluid it lags, coasts, and a few
-// drawn-in eddies stir the ink across the layers.
-
 import { site, stage, button, slider, controls, readout, el, clamp, mix, smooth, reduced } from '../site.js';
 
 const R1 = 0.34; const R2 = 0.97;
-const M = 56;            // radial cells
+const M = 56;
 const DT = 1 / 60;
 const COUNT = 9000;
 const DROPS = [[0.62, -2.2, 'fg'], [0.74, -0.7, 'two'], [0.52, 0.9, 'one'], [0.8, 2.3, 'fg']];
@@ -17,7 +11,7 @@ export default function mount(root) {
   const v = new Float64Array(M + 1);
   const r = new Float64Array(COUNT); const a = new Float64Array(COUNT);
   const r0 = new Float64Array(COUNT); const a0 = new Float64Array(COUNT);
-  let thin = 0;            // 0 syrup, 1 water
+  let thin = 0;
   let wall = 0; let past = []; let queue = []; let rewinding = false;
   let clock = 0; let raf = 0; let grip = null; let pull = 0;
 
@@ -42,7 +36,6 @@ export default function mount(root) {
           ctx.fillRect(cx + R * r[i] * Math.cos(a[i]) - 0.8, cy + R * r[i] * Math.sin(a[i]) - 0.8, 1.7, 1.7);
         }
       });
-      // The inner cylinder, with a mark so its turning can be seen.
       ctx.fillStyle = site.bg;
       ctx.strokeStyle = site.fg;
       ctx.lineWidth = 1.5;
@@ -59,7 +52,6 @@ export default function mount(root) {
     },
   });
 
-  // Implicit step, so syrup (huge ν) settles in one go.
   const A = new Float64Array(M + 1); const B = new Float64Array(M + 1); const C = new Float64Array(M + 1);
   function flow(speed) {
     const nu = 10 ** mix(3, -3.2, thin);
@@ -110,7 +102,6 @@ export default function mount(root) {
   function tick() {
     raf = 0;
     let top = 0;
-    // A long history plays back several steps to the frame.
     const times = queue.length > 400 ? Math.ceil(queue.length / 300) : 1;
     for (let k = 0; k < times; k++) {
       let turn = 0;

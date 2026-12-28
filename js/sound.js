@@ -1,6 +1,3 @@
-// On from the start. Each visited room adds one tone, pitched by its zero, so
-// fifteen rooms make a chord.
-
 import { ZEROS } from './zeta.js';
 
 export function createSound(visited) {
@@ -12,7 +9,6 @@ export function createSound(visited) {
     playing.add(i);
     const gain = ctx.createGain();
     const now = ctx.currentTime;
-    // The zero's height times ten, in hertz: 141 Hz up to 651 Hz.
     [[1, 1], [2, 0.18]].forEach(([k, level]) => {
       const osc = ctx.createOscillator(); const g = ctx.createGain();
       osc.frequency.value = ZEROS[i] * 10 * k;
@@ -42,8 +38,18 @@ export function createSound(visited) {
     return on;
   }
 
+  function pluck(hz, level) {
+    if (!on || ctx.state !== 'running') return;
+    const osc = ctx.createOscillator(); const g = ctx.createGain(); const now = ctx.currentTime;
+    osc.type = 'triangle'; osc.frequency.value = hz;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.3 * level, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+    osc.connect(g).connect(out);
+    osc.start(); osc.stop(now + 1.7);
+  }
+
   toggle();
-  // Most browsers keep a page silent until the first click, tap or key press.
   const gestures = ['pointerup', 'click', 'keydown'];
   const wake = () => { if (on) ctx.resume(); };
   gestures.forEach((type) => addEventListener(type, wake, true));
@@ -51,5 +57,5 @@ export function createSound(visited) {
     if (ctx.state === 'running') gestures.forEach((type) => removeEventListener(type, wake, true));
   });
 
-  return { get on() { return on; }, add: tone, toggle };
+  return { get on() { return on; }, add: tone, pluck, toggle };
 }

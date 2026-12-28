@@ -1,19 +1,13 @@
-// A square that commutes when the visitor makes it, the site as a category, and
-// a functor that sends each route to its length.
-
 import { site, stage, button, controls, readout, el, exhibits, dragging, loop, arrow, mix, clamp, reduced, MONO } from '../site.js';
 
 const pick = (n) => Math.floor(Math.random() * n);
 const shuffled = () => [0, 1, 2].sort(() => Math.random() - 0.5);
 
-// ---- a square of four sets --------------------------------------------------
-
 function commuting(root) {
-  let f; let g; let h; let k;      // A→B, A→C, B→D, and C→D, which is the visitor's
+  let f; let g; let h; let k;
   let drop = null; let hold = null; let tried = false;
 
   function fresh() {
-    // f pairs the dots off, so whatever k could be, some h makes it work.
     const goal = [pick(3), pick(3), pick(3)];
     f = shuffled(); g = [pick(3), pick(3), pick(3)]; h = [0, 0, 0];
     f.forEach((b, a) => { h[b] = goal[g[a]]; });
@@ -23,7 +17,6 @@ function commuting(root) {
   const agrees = (a) => h[f[a]] === k[g[a]];
   const solved = () => [0, 1, 2].every(agrees);
 
-  // Each set is a ring at a corner with three dots in it.
   const layout = (w, hh) => {
     const r = Math.min(w * 0.12, hh * 0.17, 62); const X = [r + 26, w - r - 26]; const Y = [r + 6, hh - r - 22];
     return { r, A: [X[0], Y[0]], B: [X[1], Y[0]], C: [X[0], Y[1]], D: [X[1], Y[1]] };
@@ -58,7 +51,6 @@ function commuting(root) {
       ctx.font = `italic 19px "Old Standard", serif`; ctx.fillStyle = lit ? site.fg : site.two;
       ctx.fillText('your side', (L.C[0] + L.D[0]) / 2, hh - 10);
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      // Two halves of one drop, sent both ways.
       if (drop) {
         const s = Math.min(1, drop.k) * 2;
         for (const [mid, one, two, colour] of [['B', f, h, site.one], ['C', g, k, site.two]]) for (let a = 0; a < 3; a++) {
@@ -113,18 +105,15 @@ function commuting(root) {
   fresh(); say();
 }
 
-// ---- the site as a category -------------------------------------------------
+const rooms = () => [...document.querySelectorAll('.menu a')].map((a) => a.textContent);
 
-const rooms = () => [...document.querySelectorAll('.room h2')].map((h) => h.textContent);
-
-/** Routes walk from door to door along the line, so a route has a length. */
 function routes(root, functor) {
   const names = rooms(); const n = names.length;
   let at = functor ? [2, 6, 13] : [3, 11, 5];
   let next = 0; let back = reduced.matches ? 1 : 0; let from = 0;
 
   const view = stage(root, {
-    grab: true, label: functor ? 'Two routes through the rooms, and next to them one object with whole numbers as arrows.' : 'The fifteen rooms as objects, with two routes joined into one.',
+    grab: true, label: functor ? 'Two routes through the rooms, and next to them one object with whole numbers as arrows.' : 'The rooms as objects, with two routes joined into one.',
     draw(ctx, w, h) {
       const side = functor && w > 520; const W = side ? w * 0.54 : w; const H = functor && !side ? h * 0.56 : h;
       const R = Math.min(W, H) / 2 - 50; const cx = W / 2; const cy = H / 2 + 4;
@@ -137,7 +126,6 @@ function routes(root, functor) {
       const walk = (a, b, r, colour, width) => {
         ctx.strokeStyle = ctx.fillStyle = colour; ctx.lineWidth = width;
         if (a === b) {
-          // Staying put is an arrow too: a small loop.
           const [x, y] = spot(a, r + 3); ctx.beginPath(); ctx.arc(x, y, 7, turn(a) + 2.6, turn(a) + 8.2); ctx.stroke(); return;
         }
         const steps = 40; ctx.beginPath();
@@ -162,7 +150,6 @@ function routes(root, functor) {
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     },
   });
-  // The joined route is one arrow that goes through the room in the middle.
   function walkBoth(ctx, spot, r) {
     ctx.strokeStyle = site.fg; ctx.lineWidth = 1.5;
     const legs = [[at[0], at[1]], [at[1], at[2]]]; const pts = [];
@@ -170,7 +157,6 @@ function routes(root, functor) {
     ctx.beginPath(); pts.forEach((p) => ctx.lineTo(...p)); ctx.stroke();
     if (at[1] !== at[2]) arrow(ctx, ...spot(at[2] - Math.sign(at[2] - at[1]) * 0.12, r + 5), ...spot(at[2], r + 5), 8);
   }
-  // One object. Its arrows are 0, 1, 2, … and joining two of them is adding.
   function numbers(ctx, x, y, w, h) {
     const [p, q] = lengths(); const cx = x + w / 2; const cy = y + h * 0.6;
     const most = Math.max(p + q, 1); const R = Math.min(w * 0.23, h * 0.24);

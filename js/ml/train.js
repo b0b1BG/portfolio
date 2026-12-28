@@ -1,10 +1,6 @@
-// Training for the language model. Used by train.html only. The site itself
-// loads the finished weights.
-
 import { CHARS, REACH, DIM, SIZE, createModel, views, encode, chances, sample } from './model.js';
 import { adam } from './tensor.js';
 
-/** Keep the 60 characters the model knows. A word with anything else is dropped. */
 export function clean(text) {
   return text
     .replace(/[“”"_*()[\]]/g, ' ').replace(/[‘’`]/g, "'").replace(/\s*(—|--+)\s*/g, ' - ').replace(/;/g, ',').replace(/…/g, '.')
@@ -12,20 +8,17 @@ export function clean(text) {
     .replace(/ ([.,?!:])/g, '$1').replace(/([.,?!:])[.,:]+/g, '$1');
 }
 
-/** The room texts, from the source of index.html. */
 export function roomTexts(html) {
   return [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)]
     .map((m) => m[1].replace(/<sup>[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, 'and')).join(' ');
 }
 
-/** The story, without Gutenberg's notes, the contents, drawings and headings. */
 export function bookText(raw) {
   const body = raw.split(/\*\*\* (?:START|END) OF[^\n]*\n/)[1] ?? raw;
   return body.split(/\r?\n\s*\r?\n/)
     .filter((para) => para.length > 90 && !/[|\\/]{2}|-{4}|\.{4}|^\s*Section \d/m.test(para)).join(' ');
 }
 
-/** Ordinary text for the model: the book once, the site's own words a few times. */
 export function corpus(html, book, times = 4) {
   const site = clean(roomTexts(html));
   return `${clean(bookText(book))} ${Array(times).fill(site).join(' ')}`;
@@ -40,7 +33,6 @@ export function initialise(flat, random = Math.random) {
   return flat;
 }
 
-/** Compare the gradient with small nudges. Returns the worst relative error. */
 export function checkGradient(random = Math.random) {
   const flat = initialise(new Float64Array(SIZE), random);
   const model = createModel(flat);
@@ -64,10 +56,9 @@ export function checkGradient(random = Math.random) {
   return worst;
 }
 
-/** One step at a time, so the page or a script can decide when to breathe. */
 export function createTrainer(text, { steps, batch = 24, rate = 0.006, random = Math.random } = {}) {
   const data = encode(text);
-  const cut = Math.floor(data.length * 0.03);            // the start is kept back as a test
+  const cut = Math.floor(data.length * 0.03);
   const flat = initialise(new Float32Array(SIZE), random);
   const model = createModel(flat);
   const grad = new Float32Array(SIZE); const g = views(grad);
@@ -90,7 +81,6 @@ export function createTrainer(text, { steps, batch = 24, rate = 0.006, random = 
       done++;
       return loss / batch;
     },
-    /** Loss on text it never trains on. */
     test() {
       const none = views(new Float32Array(SIZE)); let s = 0; let n = 0;
       for (let at = 0; at + REACH + 1 < cut; at += REACH) { model.forward(window(at)); s += model.backward(window(at + 1), none); n++; }

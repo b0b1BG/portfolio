@@ -1,11 +1,9 @@
-// The looping curve ζ(½ + it), drawn on a full-screen 2D canvas.
-
 import { zeta, velocity } from './zeta.js';
-import { site, fitLayer, clamp, mix, smooth, hueIndex, wheelColour, arrow } from './site.js';
+import { site, fitLayer, clamp, hueIndex, wheelColour, arrow } from './site.js';
 import { collapse } from './ink.js';
 
 const DT = 0.01;
-const RUN = 4; // samples per stroke of one colour
+const RUN = 4;
 
 export function createCurve(canvas) {
   let ctx; let w = 0; let h = 0; let rail = 0; let strip = 0;
@@ -18,10 +16,8 @@ export function createCurve(canvas) {
     }
   }
 
-  /** Where the plane sits on screen. It zooms out a little past the ending. */
-  function view(t) {
-    const far = smooth(68, 78, t);
-    const [x0, x1, y1] = [-1.6, mix(4.3, 4.65, far), mix(2.8, 3, far)];
+  function view() {
+    const [x0, x1, y1] = [-1.6, 4.3, 2.8];
     const W = w - rail - 24; const H = h - strip - 40;
     const k = Math.min(W / (x1 - x0), H / (2 * y1));
     return { k, ox: rail + 12 + W / 2 - k * (x0 + x1) / 2, oy: 40 + H / 2 };
@@ -32,20 +28,18 @@ export function createCurve(canvas) {
       [w, h, rail, strip] = [W, H, railW, stripH];
       ctx = fitLayer(canvas, w, h);
     },
-    /** The calculus room can leave its tangent on the curve. */
     tangent: false,
     view,
     draw(t, alpha, tau) {
       ctx.clearRect(0, 0, w, h);
       if (alpha <= 0.003) return;
       extend(t);
-      const { k, ox, oy } = view(t);
+      const { k, ox, oy } = view();
       const place = (re, im) => {
         const p = [ox + k * re, oy - k * im];
         return tau > 0 ? collapse(p[0], p[1], tau, ox, oy, Math.min(w, h)) : p;
       };
 
-      // Zero itself.
       ctx.globalAlpha = alpha * (1 - tau);
       ctx.strokeStyle = site.dim;
       ctx.lineWidth = 1;
@@ -61,7 +55,6 @@ export function createCurve(canvas) {
       for (let i = 0; i <= last; i += RUN) {
         const age = t - i * DT;
         const recent = Math.exp(-age / 3);
-        // Old loops fade back, so fifteen of them stay readable.
         ctx.globalAlpha = alpha * (0.2 + 0.3 * Math.exp(-age / 14) + 0.5 * recent);
         ctx.lineWidth = 1.6 * (0.62 + 0.75 * recent);
         ctx.strokeStyle = wheelColour(hues[i]);

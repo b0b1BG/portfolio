@@ -1,5 +1,3 @@
-// The attention weights of the model in the next room, letter by letter.
-
 import { ask, about, showLoss } from '../ml/client.js';
 import { CHARS, REACH } from '../ml/model.js';
 import { site, stage, button, controls, readout, el, clamp, MONO } from '../site.js';
@@ -22,12 +20,10 @@ export default function mount(root, { loss }) {
           ctx.beginPath();
           if (j === at) ctx.arc(x(at), base - 34, 8, 0.7 * Math.PI, 2.3 * Math.PI);
           else {
-            // The furthest arc just fits, and none share a height.
             const rise = 24 + (base - 58) * (Math.abs(j - at) / Math.max(text.length - 1, 8)) ** 0.75;
             ctx.moveTo(x(at), base - 22); ctx.bezierCurveTo(x(at), base - 22 - rise * 1.3, x(j), base - 22 - rise * 1.3, x(j), base - 22);
           }
           ctx.stroke(); ctx.globalAlpha = 1;
-          // The same weight again as a bar, which is easier to compare.
           ctx.fillStyle = forward ? site.two : site.one;
           ctx.fillRect(x(j) - gap * 0.3, base + 18, gap * 0.6, Math.max(1, v * 50));
         });

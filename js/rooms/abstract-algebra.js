@@ -1,22 +1,15 @@
-// The eight moves of a square and the table they fill, and a clock with a prime
-// number of hours.
-
 import { site, stage, button, slider, controls, readout, el, exhibits, dragging, loop, reduced } from '../site.js';
 
 const PRIMES = [5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
 
-// A move is a number from 0 to 7: a left-right flip if it is 4 or more, and
-// then that many quarter turns. The first four are the rotations.
 const NAMES = ['stay', 'turn ¼', 'turn ½', 'turn ¾', 'flip |', 'flip /', 'flip —', 'flip \\'];
-const MIRROR = { 4: [1, 0], 5: [1, 1], 6: [0, 1], 7: [1, -1] };   // direction each flip reverses
+const MIRROR = { 4: [1, 0], 5: [1, 1], 6: [0, 1], 7: [1, -1] };
 
-/** First b, then a. */
 export function after(a, b) {
   const flip = a >= 4;
   return ((((a % 4) + (flip ? -(b % 4) : b % 4) + 4) % 4) + (flip !== b >= 4 ? 4 : 0));
 }
 
-/** The 2 × 2 matrix of a move, done by the fraction k. */
 function matrix(m, k = 1) {
   if (m < 4) { const q = (m === 3 ? -1 : m) * (Math.PI / 2) * k; return [Math.cos(q), -Math.sin(q), Math.sin(q), Math.cos(q)]; }
   const [x, y] = MIRROR[m]; const s = (2 * k) / (x * x + y * y);
@@ -24,7 +17,6 @@ function matrix(m, k = 1) {
 }
 const times = (a, b) => [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3]];
 
-/** A letter F, which looks different after each of the eight moves. */
 function mark(ctx, cx, cy, r, M, colour) {
   ctx.save();
   ctx.transform(M[0], M[2], M[1], M[3], cx, cy);
@@ -168,7 +160,6 @@ function clockFace(root) {
       ctx.globalAlpha = 0.55;
       for (let i = 1; i < p; i++) { ctx.beginPath(); ctx.moveTo(...at(i)); ctx.lineTo(...at((i * k) % p)); ctx.stroke(); }
       ctx.globalAlpha = 1;
-      // Follow 1 → k → k² → … until it comes home.
       ctx.strokeStyle = site.two;
       ctx.lineWidth = 2;
       ctx.lineJoin = 'round';

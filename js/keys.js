@@ -1,6 +1,3 @@
-// The arrows, 1 to 9 and ?, and the buttons that do the same things for people
-// without a keyboard.
-
 import { el } from './site.js';
 
 export function createKeys({ sound, step, room, lasso }) {
@@ -20,7 +17,7 @@ export function createKeys({ sound, step, room, lasso }) {
   document.body.append(help);
 
   const soundButton = el('button', { type: 'button', class: 'btn', 'aria-pressed': 'true', onclick: toggleSound }, 'sound on');
-  document.querySelector('#menu ol').append(
+  document.querySelector('#menu .tools').append(
     el('li', { class: 'gap' }, soundButton),
     el('li', { class: 'gap' }, el('button', { type: 'button', class: 'btn', onclick: () => help.showModal() }, 'keys')),
   );
@@ -35,7 +32,6 @@ export function createKeys({ sound, step, room, lasso }) {
     if (d.open) { d.open = false; d.querySelector('summary').focus(); } else lasso.close();
   }
 
-  // Anything that uses a key for itself calls preventDefault first.
   addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || help.open) return;
     if (e.key === 'Escape') { escape(); return; }

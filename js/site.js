@@ -1,5 +1,3 @@
-// Small things every other file needs: colours, easing, DOM helpers.
-
 export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 export const mix = (a, b, k) => a + (b - a) * k;
 export const smooth = (a, b, x) => {
@@ -9,7 +7,6 @@ export const smooth = (a, b, x) => {
 
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-/** The colours of style.css, for the canvases. */
 export const site = {
   bg: '#0b0b0c', fg: '#ece6d8', dim: '#a19a8c', line: '#4a463f',
   one: '#3987e5', two: '#c98500',
@@ -18,8 +15,6 @@ export const MONO = '"JetBrains Mono", monospace';
 
 export const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-// An OKLCH wheel: equal steps of angle look like equal steps of colour, and no
-// angle is brighter than another.
 const WHEEL = 96;
 const makeWheel = (L) => Array.from({ length: WHEEL }, (_, i) => {
   const h = (i / WHEEL) * 2 * Math.PI;
@@ -37,7 +32,6 @@ const makeWheel = (L) => Array.from({ length: WHEEL }, (_, i) => {
 });
 const wheel = makeWheel(0.79);
 
-/** Index on the wheel for the angle of a complex number. */
 export const hueIndex = (re, im) => {
   const turn = Math.atan2(im, re) / (2 * Math.PI) + 1;
   return Math.floor((turn % 1) * WHEEL);
@@ -57,7 +51,6 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
-/** Size a full-screen canvas for the display and return its 2D context. */
 export function fitLayer(canvas, w, h) {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(w * dpr);
@@ -67,15 +60,8 @@ export function fitLayer(canvas, w, h) {
   return ctx;
 }
 
-/** Counts every change a room makes to its own picture. */
 export const picture = { stamp: 0 };
 
-// ---- pieces for the rooms -------------------------------------------------
-
-/**
- * A canvas that keeps itself sharp and redraws only when told to.
- * `draw(ctx, w, h)` always starts from a cleared canvas.
- */
 export function stage(parent, { label, draw, grab = false }) {
   const canvas = el('canvas', { class: grab ? 'stage grab' : 'stage', role: 'img', 'aria-label': label });
   parent.append(canvas);
@@ -107,7 +93,6 @@ export function button(parent, label, onclick, props = {}) {
   return b;
 }
 
-/** A row of buttons where exactly one is pressed. */
 export function choice(parent, label, options, onpick) {
   const group = el('span', { class: 'group', role: 'group', 'aria-label': label });
   const buttons = options.map((name, i) => button(group, name, () => pick(i), { 'aria-pressed': String(i === 0) }));
@@ -135,7 +120,6 @@ export const controls = (parent) => { const d = el('div', { class: 'controls' })
 export const readout = (parent, props = {}) => { const p = el('p', { class: 'readout', ...props }); parent.append(p); return p; };
 export const count = (n) => Math.round(n).toLocaleString('en-US');
 
-/** A box around a stage's canvas, so buttons can be placed over the drawing. */
 function field(view) {
   if (!view.field) {
     view.field = el('div', { class: 'field' });
@@ -145,11 +129,6 @@ function field(view) {
   return view.field;
 }
 
-/**
- * Things to drag. Each is a real button over the drawing, so a pointer can pull
- * it and the arrow keys can nudge it. `at(i)` gives pixels, `move(i, x, y)`
- * takes them. Call `place()` whenever the points have moved.
- */
 export function grips(view, { count: n, label, at, move, step = 8 }) {
   const box = field(view);
   const buttons = Array.from({ length: n }, (_, i) => {
@@ -176,10 +155,6 @@ export function grips(view, { count: n, label, at, move, step = 8 }) {
   };
 }
 
-/**
- * A crosshair for a drawing that is worked with a pointer. With focus, the
- * arrows move it and Space or Enter presses. x and y run from 0 to 1.
- */
 export function crosshair(view, { x = 0.5, y = 0.5, step = 0.04, what, onmove, onpress }) {
   const box = field(view);
   const mark = el('span', { class: 'cross', 'aria-hidden': 'true' });
@@ -204,7 +179,6 @@ export function crosshair(view, { x = 0.5, y = 0.5, step = 0.04, what, onmove, o
   return self;
 }
 
-/** Report a pointer held down and dragged over a stage, in pixels. */
 export function dragging(view, { start, move, end }) {
   const c = view.canvas;
   c.addEventListener('pointerdown', (e) => {
@@ -216,10 +190,6 @@ export function dragging(view, { start, move, end }) {
   for (const type of ['pointerup', 'pointercancel']) c.addEventListener(type, () => end?.());
 }
 
-/**
- * Several small exhibits in one room, one on screen at a time. An exhibit's
- * `open` runs when it is chosen and whenever its room opens again.
- */
 export function exhibits(root, label, parts, onswitch) {
   const bar = controls(root); bar.classList.add('exhibits');
   const boxes = parts.map(() => el('div'));
@@ -237,7 +207,6 @@ export function exhibits(root, label, parts, onswitch) {
   return { open: () => made[now].open?.() };
 }
 
-/** Call `step` every frame while it returns true. */
 export function loop(step) {
   let raf = 0;
   const tick = (now) => { raf = 0; if (step(now) !== false) self.start(); };
@@ -251,7 +220,6 @@ export function loop(step) {
 
 export const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 
-/** An arrow from (x, y) to (u, v), with a head of the given size. */
 export function arrow(ctx, x, y, u, v, head = 8) {
   const a = Math.atan2(v - y, u - x);
   ctx.beginPath();

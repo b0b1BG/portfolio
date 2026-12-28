@@ -1,7 +1,3 @@
-// Small matrix helpers and their gradients. A matrix is a flat typed array,
-// row by row, and every function adds to `out` or fills it as its comment says.
-
-/** out += A·B, with A n×k and B k×m. */
 export function mul(out, A, B, n, k, m) {
   for (let i = 0; i < n; i++) {
     const o = i * m;
@@ -14,7 +10,6 @@ export function mul(out, A, B, n, k, m) {
   }
 }
 
-/** out += Aᵀ·B, with A n×k and B n×m. The gradient of B in out = A·B. */
 export function mulTA(out, A, B, n, k, m) {
   for (let i = 0; i < n; i++) {
     const b = i * m;
@@ -27,7 +22,6 @@ export function mulTA(out, A, B, n, k, m) {
   }
 }
 
-/** out += A·Bᵀ, with A n×k and B m×k. The gradient of A in out = A·B. */
 export function mulBT(out, A, B, n, k, m) {
   for (let i = 0; i < n; i++) {
     const a = i * k;
@@ -40,7 +34,6 @@ export function mulBT(out, A, B, n, k, m) {
   }
 }
 
-/** Fill out with each row of x divided by its root mean square, kept in r. */
 export function norm(out, r, x, n, d) {
   for (let i = 0; i < n; i++) {
     let s = 0;
@@ -50,7 +43,6 @@ export function norm(out, r, x, n, d) {
   }
 }
 
-/** dx += the gradient that dy sends back through `norm`. */
 export function normBack(dx, dy, y, r, n, d) {
   for (let i = 0; i < n; i++) {
     let s = 0;
@@ -60,7 +52,6 @@ export function normBack(dx, dy, y, r, n, d) {
   }
 }
 
-/** Fill row i of out with the softmax of the first `width(i)` entries of row i. */
 export function softmax(out, x, n, m, width = () => m) {
   for (let i = 0; i < n; i++) {
     const o = i * m; const w = width(i);
@@ -73,7 +64,6 @@ export function softmax(out, x, n, m, width = () => m) {
   }
 }
 
-/** Adam, with weight decay kept apart from the gradient. */
 export function adam(size, { b1 = 0.9, b2 = 0.99, decay = 0 } = {}) {
   const m = new Float64Array(size); const v = new Float64Array(size);
   let t = 0;

@@ -1,16 +1,7 @@
-// The page as ink. A room is rasterised into particles, the particles are
-// carried along a known swirl, and the same swirl played backwards brings the
-// next room's text back exactly. Nothing is simulated, so nothing drifts.
-
 import { smooth } from './site.js';
 
 const VORTICES = 7;
 
-/**
- * The blow-up: a self-similar spiral into (ox, oy). Rotation grows like
- * −log(1 − τ), so the last instants hold unboundedly many turns.
- * The vertex shader below has the same few lines.
- */
 export function collapse(x, y, tau, ox, oy, unit) {
   const dx = x - ox; const dy = y - oy;
   const left = Math.max(1 - tau, 1e-4);
@@ -63,8 +54,6 @@ void main() {
   o = colour * mix(1.0, max(0.0, 1.0 - dot(d, d)), soft);
 }`;
 
-// ---- turning a piece of the page into pixels ------------------------------
-
 function raster(roots, w, h, q) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * q);
@@ -80,11 +69,11 @@ function raster(roots, w, h, q) {
     ctx.rect(clip.left, clip.top, clip.width, clip.height);
     ctx.clip();
 
-    for (const node of root.querySelectorAll('canvas, button, input')) {
+    for (const node of root.querySelectorAll('canvas, img, button, input')) {
       const r = node.getBoundingClientRect();
       if (!r.width || !r.height) continue;
-      if (node.tagName === 'CANVAS') {
-        if (node.width) ctx.drawImage(node, r.left, r.top, r.width, r.height);
+      if (node.tagName === 'CANVAS' || node.tagName === 'IMG') {
+        if (node.naturalWidth ?? node.width) ctx.drawImage(node, r.left, r.top, r.width, r.height);
         continue;
       }
       const css = getComputedStyle(node);
@@ -145,8 +134,6 @@ function raster(roots, w, h, q) {
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-// Interleaving the bits of x and y keeps neighbours together in the list, so
-// particle n of one room and particle n of the next are never far apart.
 const spread = Uint16Array.from({ length: 256 }, (_, v) => {
   let r = 0;
   for (let b = 0; b < 8; b++) r |= ((v >> b) & 1) << (2 * b);
@@ -156,7 +143,6 @@ const spread = Uint16Array.from({ length: 256 }, (_, v) => {
 function toParticles(image, q, n) {
   const { data, width, height } = image;
   const px = new Uint32Array(data.buffer);
-  // Nearly every pixel is empty, so test whole pixels against zero first.
   const all = new Uint32Array(px.length);
   let lit = 0;
   for (let i = 0; i < px.length; i++) if (px[i] !== 0 && data[4 * i + 3] > 48) all[lit++] = i;
@@ -182,7 +168,6 @@ function toParticles(image, q, n) {
   for (let k = 0; k < n; k++) {
     const i = sorted[Math.min(lit - 1, Math.floor((k + (step > 1 ? Math.random() : 0)) * step))];
     const x = i % width;
-    // Spread particles over the pixel, so stretching finds ink between them.
     pos[2 * k] = (x + Math.random()) / q;
     pos[2 * k + 1] = ((i - x) / width + Math.random()) / q;
     ink32[k] = px[i];
@@ -190,9 +175,6 @@ function toParticles(image, q, n) {
   return { pos, col, size: Math.min(2.4, Math.max(1, Math.sqrt(step))) / Math.min(1, q) };
 }
 
-// ---- drawing --------------------------------------------------------------
-
-/** Returns null when WebGL2 is missing; the page then fades instead. */
 export function createInk(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return null;
@@ -214,7 +196,6 @@ export function createInk(canvas) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  // The cursor's push, as a coarse grid of displacements.
   const GW = 80; const GH = 48;
   const field = new Float32Array(2 * GW * GH);
   let pushed = false; let stale = true;
@@ -240,7 +221,6 @@ export function createInk(canvas) {
       const unit = Math.min(w, h);
       const v = new Float32Array(4 * VORTICES);
       for (let i = 0; i < VORTICES; i++) {
-        // Walk across the page so every part of it is reached.
         v[4 * i] = w * (0.08 + 0.84 * (((i * 3) % VORTICES) + rnd()) / VORTICES);
         v[4 * i + 1] = h * (0.18 + 0.6 * rnd());
         v[4 * i + 2] = unit * (0.24 + 0.2 * rnd());
@@ -267,7 +247,6 @@ export function createInk(canvas) {
     has: (id) => slots.get(id)?.ready ?? false,
     forget(id) { if (slots.has(id)) slots.get(id).ready = false; },
 
-    /** Dip these elements in ink and keep the result under `id`. */
     take(id, elements) {
       const q = Math.min(1, Math.sqrt(1e6 / (w * h)));
       const p = toParticles(raster(elements, w, h, q), q, n);
@@ -280,7 +259,6 @@ export function createInk(canvas) {
       s.ready = true;
     },
 
-    /** The cursor moved from (x − dx, y − dy) to (x, y). */
     push(x, y, dx, dy) {
       const R = Math.min(w, h) * 0.13;
       for (let j = 0; j < GH; j++) {
@@ -299,10 +277,6 @@ export function createInk(canvas) {
       pushed = true; stale = true;
     },
 
-    /**
-     * a, b: slots. s: how far stirred. m: how far a has become b.
-     * tau: how far collapsed into (ox, oy).
-     */
     draw({ a, b, s = 0, m = 0, alpha = 1, tau = 0, seed = 0, ox = 0, oy = 0 }) {
       if (lost) return;
       const from = slots.get(a)?.ready ? slots.get(a) : null;

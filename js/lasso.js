@@ -1,23 +1,15 @@
-// Counts the zeros inside a box without looking for them. Walk once around the
-// edge and watch ζ. Every zero inside makes it wind once around zero.
-
 import { zetaAt } from './zeta.js';
 import { site, el, stage, button, clamp, loop, reduced, hueColour, MONO } from './site.js';
 
-const LOW = 1.05;      // ζ has a pole at s = 1, so boxes start above it
+const LOW = 1.05;
 const HIGH = 100;
 
-/** Move an edge outwards until it no longer lies on a zero. */
 export function nudge(t, by) {
   let at = t;
   while (Math.hypot(...zetaAt(0.5, at)) < 0.03 && at > LOW && at < HIGH + 1) at += by;
   return at;
 }
 
-/**
- * Walk anticlockwise around 0 ≤ σ ≤ 1, t0 ≤ t ≤ t1. Returns the number of
- * times ζ goes around zero, and the walk as [σ, t, re, im, turns so far].
- */
 export function wind(from, to) {
   const t0 = nudge(clamp(Math.min(from, to), LOW, HIGH), -0.02);
   const t1 = nudge(clamp(Math.max(from, to), LOW, HIGH), 0.02);
@@ -33,7 +25,6 @@ export function wind(from, to) {
       const s = [a[0] + (b[0] - a[0]) * (next / length), a[1] + (b[1] - a[1]) * (next / length)];
       const g = zetaAt(...s);
       const angle = Math.atan2(f[0] * g[1] - f[1] * g[0], f[0] * g[0] + f[1] * g[1]);
-      // Small turns only, so that no half turn is ever mistaken for its opposite.
       if (Math.abs(angle) > 0.4 && step > 1e-5) { step /= 2; continue; }
       turns += angle / (2 * Math.PI);
       f = g; done = next;
@@ -51,7 +42,7 @@ export function createLasso({ rail }) {
   const panel = el('section', { id: 'lasso', hidden: true, 'aria-label': 'Lasso' });
   document.body.append(open, cover, box, panel);
 
-  let result = null; let at = 0; let range = [10, 66]; let began = 0;
+  let result = null; let at = 0; let range = [10, 70]; let began = 0;
 
   panel.append(el('h2', {}, 'The lasso'),
     el('p', {}, 'Draw a box around a stretch of the line. The page walks around its edge and counts how many times ζ goes around zero. That is how many zeros are inside. It never looks for them.'));
@@ -63,7 +54,6 @@ export function createLasso({ rail }) {
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - 5, cy); ctx.lineTo(cx + 5, cy); ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy + 5); ctx.stroke();
       if (!result) return;
-      // Sizes run from thousandths to tens, so the distance is a logarithm.
       const place = ([, , re, im]) => { const m = Math.hypot(re, im); const r = R * clamp((Math.log10(m) + 2) / 3.6, 0.04, 1); return [cx + (r * re) / m, cy - (r * im) / m]; };
       ctx.lineWidth = 1.5;
       for (let i = Math.max(1, at - 260); i <= at; i++) {
@@ -110,7 +100,6 @@ export function createLasso({ rail }) {
     walking.start();
   }
 
-  /** The box on the rail. Its sides are the lines with real part 0 and 1. */
   function frame() {
     const [a, b] = [Math.min(...range), Math.max(...range)];
     const [x0, y0] = rail.point(Math.min(a, rail.reach), 0); const [x1, y1] = rail.point(Math.min(b, rail.reach), 1);
@@ -161,7 +150,6 @@ export function createLasso({ rail }) {
   return {
     close,
     get open() { return !panel.hidden; },
-    /** The box can only be drawn on a straight line. */
     draw(alpha) {
       const bent = rail.bend > 0.02;
       open.style.opacity = alpha;

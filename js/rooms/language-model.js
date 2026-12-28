@@ -1,6 +1,3 @@
-// The tiny model continues whatever the visitor types, one character at a time.
-// It runs in a worker. The bars are its real chances for the next character.
-
 import { ask, about, showLoss, checkpointName } from '../ml/client.js';
 import { CHARS, VOCAB, sample } from '../ml/model.js';
 import { softmax } from '../ml/tensor.js';
@@ -44,7 +41,6 @@ export default function mount(root, { loss, isOpen }) {
     softmax(p, scores.map((s) => s / heat), 1, VOCAB);
     return p;
   }
-  /** Ask for the next guesses. Resolves false if something newer was asked. */
   async function think() {
     const mine = ++turn;
     const s = await ask('guess', { text: text() || ' ', file: info.checkpoints[step].file });

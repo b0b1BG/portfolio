@@ -1,13 +1,9 @@
-// Three balls of ink walk downhill on a landscape hidden in fog: plain steps,
-// momentum, and Adam. Lifting the fog shows the valleys they missed.
-
 import { site, stage, button, controls, slider, readout, crosshair, loop, clamp, mix, reduced, parse, el, MONO } from '../site.js';
 
-const HILLS = [   // height, x, y, width
+const HILLS = [
   [-1.0, 0.8, 0.26, 0.15], [-0.72, 0.24, 0.3, 0.17], [-0.6, 0.5, 0.78, 0.16], [-0.42, 0.13, 0.8, 0.12], [-0.5, 0.86, 0.75, 0.12],
   [0.55, 0.52, 0.42, 0.13], [0.35, 0.32, 0.6, 0.1], [0.3, 0.7, 0.58, 0.1], [0.25, 0.1, 0.52, 0.1],
 ];
-/** Height and slope at (x, y). */
 export function ground(x, y) {
   let z = 0.5 * ((x - 0.5) ** 2 + (y - 0.5) ** 2) + 1; let gx = x - 0.5; let gy = y - 0.5;
   for (const [a, cx, cy, s] of HILLS) {
@@ -16,7 +12,6 @@ export function ground(x, y) {
   }
   return [z, gx, gy];
 }
-/** The bottom of the valley below a point, by many tiny steps. */
 export function settle(x, y) {
   for (let i = 0; i < 4000; i++) { const [, a, b] = ground(x, y); x = clamp(x - 0.004 * a); y = clamp(y - 0.004 * b); }
   return [x, y];
@@ -31,7 +26,6 @@ valleys.sort((a, b) => ground(...a)[0] - ground(...b)[0]);
 const KINDS = [
   ['plain', 'fg', () => (b, g, r) => [-r * g[0], -r * g[1]]],
   ['momentum', 'one', () => { const v = [0, 0]; return (b, g, r) => v.map((u, i) => (v[i] = 0.88 * u - 0.35 * r * g[i])); }],
-  // Adam's step does not depend on how steep the ground is, only on its direction.
   ['Adam', 'two', () => { const m = [0, 0]; const v = [0, 0]; let t = 0; return (b, g, r) => { t++; return g.map((x, i) => { m[i] = 0.9 * m[i] + 0.1 * x; v[i] = 0.99 * v[i] + 0.01 * x * x; return (-r * 1.4 * (m[i] / (1 - 0.9 ** t))) / (Math.sqrt(v[i] / (1 - 0.99 ** t)) + 1e-8); }); }; }],
 ];
 const SIGHT = 0.1;
@@ -43,7 +37,6 @@ export default function mount(root, { loss, isOpen }) {
   const map = document.createElement('canvas'); map.width = GW; map.height = GH;
   const veil = document.createElement('canvas');
   {
-    // Height as brightness, with a contour line at every tenth.
     const c = map.getContext('2d'); const px = c.createImageData(GW, GH);
     const Z = Float32Array.from({ length: GW * GH }, (_, k) => ground((k % GW) / (GW - 1), Math.floor(k / GW) / (GH - 1))[0]);
     let lo = Infinity; let hi = -Infinity; for (const z of Z) { lo = Math.min(lo, z); hi = Math.max(hi, z); }
@@ -104,7 +97,6 @@ export default function mount(root, { loss, isOpen }) {
       if (Math.hypot(gx, gy) < 4e-3 && Math.hypot(dx, dy) < 4e-4) b.still = true;
     }
     for (const b of balls) if (!b.lost) low = Math.min(low, b.z);
-    // Height above the deepest point of the map, for the lowest ball.
     loss.push(low - ground(...valleys[0])[0] + 0.002);
   }
   const walk = loop((now) => {

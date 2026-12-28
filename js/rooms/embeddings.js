@@ -1,11 +1,7 @@
-// Every character the language model knows, as a point. The vectors are the
-// model's own, 32 numbers each, flattened to two by their principal directions.
-
 import { ask, about, showLoss, checkpointName } from '../ml/client.js';
 import { CHARS } from '../ml/model.js';
 import { site, stage, button, controls, slider, readout, el, clamp, mix, loop, reduced, MONO } from '../site.js';
 
-/** The two directions in which the rows of X spread out most, and their share of it. */
 export function principal(X) {
   const d = X[0].length; const mean = Array.from({ length: d }, (_, j) => X.reduce((s, r) => s + r[j], 0) / X.length);
   const C = Array.from({ length: d }, (_, a) => Array.from({ length: d }, (_, b) => X.reduce((s, r) => s + (r[a] - mean[a]) * (r[b] - mean[b]), 0)));
@@ -47,7 +43,6 @@ export default function mount(root, { loss }) {
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     },
   });
-  /** Between two checkpoints the points glide in straight lines. */
   function where(w, h) {
     const i = Math.min(3, Math.floor(at)); const k = at - i;
     return maps[i].map((p, c) => [w / 2 + mix(p[0], maps[i + 1][c][0], k) * (w / 2 - 22), h / 2 - mix(p[1], maps[i + 1][c][1], k) * (h / 2 - 22)]);
@@ -94,7 +89,6 @@ export default function mount(root, { loss }) {
     info = await about();
     vectors = await Promise.all(info.checkpoints.map((c) => ask('letters', { file: c.file })));
     const p = principal(vectors.at(-1)); share = p.share;
-    // Every checkpoint is seen from the finished model's directions, each scaled to fill the map.
     maps = vectors.map((V) => {
       const flat = V.map((v) => p.axes.map((a) => a.reduce((s, x, j) => s + x * (v[j] - p.mean[j]), 0)));
       const mid = [0, 1].map((k) => (Math.max(...flat.map((q) => q[k])) + Math.min(...flat.map((q) => q[k]))) / 2);
@@ -105,7 +99,6 @@ export default function mount(root, { loss }) {
     const last = vectors.at(-1); const small = [...'abcdefghijklmnopqrstuvwxyz'];
     const nearest = (c) => { const v = last[CHARS.indexOf(c)]; return CHARS[last.reduce((b, u, i) => (CHARS[i] !== c && (b < 0 || cosine(u, v) > cosine(last[b], v)) ? i : b), -1)]; };
     const paired = small.filter((c) => nearest(c) === c.toUpperCase()).length;
-    // This describes the weights in data/. Look at the map again after training anew.
     note.textContent = `After training, the marks . , ? ! : form a tight group of their own and the vowels a looser one. For ${paired} of the 26 small letters, the closest character is their own capital. The two directions shown hold ${(100 * share).toFixed(0)}% of the spread. The other 30 are flattened away.`;
   })().catch((e) => { console.error(e); out.textContent = 'The model did not load.'; });
 }

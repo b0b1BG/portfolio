@@ -1,10 +1,7 @@
-// Draw a curve and its area builds up underneath. The slope of the area is the
-// height of the curve. The same tangent can ride the zeta curve.
-
 import { zeta, velocity } from '../zeta.js';
 import { site, stage, button, controls, slider, readout, exhibits, crosshair, dragging, loop, arrow, clamp, mix, count, reduced, hueColour, MONO } from '../site.js';
 
-const N = 600;           // the drawn curve is N straight pieces
+const N = 600;
 const PRESETS = {
   hill: (x) => 0.14 + 0.76 * Math.exp(-(((x - 0.42) / 0.19) ** 2)) - 0.34 * x,
   wave: (x) => 0.75 * Math.sin(x * 4 * Math.PI) * (1 - 0.4 * x),
@@ -38,7 +35,6 @@ function drawing(root) {
       ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.stroke();
       ctx.strokeStyle = site.fg; ctx.lineWidth = 2; ctx.lineJoin = 'round';
       ctx.beginPath(); f.forEach((v, i) => ctx.lineTo((i / N) * w, Y(v))); ctx.stroke();
-      // The height at x, as a line the tangent below has to match.
       ctx.strokeStyle = site.two;
       ctx.beginPath(); ctx.moveTo(x * w, Y(0)); ctx.lineTo(x * w, Y(height(x))); ctx.stroke();
       ctx.fillStyle = site.two;
@@ -78,10 +74,8 @@ function drawing(root) {
   });
   bottom.canvas.classList.add('short');
 
-  /** Measured on the area curve itself, by looking a little to each side. */
   const slope = () => { const e = 1e-4; const a = clamp(x - e); const b = clamp(x + e); return (under(b) - under(a)) / (b - a); };
 
-  // Drawing. A fast stroke skips pixels, so the gap is filled with a line.
   let pen = null;
   const put = (px, py) => {
     const i = Math.round(clamp(px / top.w) * N); const v = clamp((top.h / 2 - py) / (top.h / 2 - 8), -1, 1);

@@ -1,6 +1,3 @@
-// The thin line down the right edge of the machine learning rooms: the loss of
-// whatever is training. Time runs down, and a smaller loss is further right.
-
 import { site, fitLayer, MONO } from './site.js';
 
 const MOST = 360;
@@ -45,13 +42,11 @@ export function createLoss(canvas) {
       ctx = fitLayer(canvas, w, h);
       paint();
     },
-    /** Which room's line to show, and how strongly. */
     show(id, alpha) {
       level = alpha;
       canvas.style.opacity = lines.get(id)?.length ? alpha : 0;
       if (id !== now && alpha > 0) { now = id; paint(); }
     },
-    /** What one room holds to write to its own line. */
     of(id) {
       const mine = () => { if (id === now) { canvas.style.opacity = lines.get(id)?.length ? level : 0; paint(); } };
       return {
@@ -60,7 +55,6 @@ export function createLoss(canvas) {
           if (!Number.isFinite(v)) return;
           if (!lines.has(id)) lines.set(id, []);
           const line = lines.get(id);
-          // A full line drops every second point and then keeps every second one.
           line.skip = (line.skip ?? 0) + 1;
           if (line.skip % (line.every ?? 1)) return;
           line.push(v);
@@ -72,7 +66,6 @@ export function createLoss(canvas) {
           }
           mine();
         },
-        /** A finished run, with a dot at one moment in it. */
         set(values, mark) { const line = [...values]; line.mark = Math.min(Math.max(mark, 0), line.length - 1); lines.set(id, line); mine(); },
       };
     },

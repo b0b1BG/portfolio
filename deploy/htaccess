@@ -1,0 +1,10 @@
+Options -Indexes
+
+<IfModule mod_headers.c>
+	<FilesMatch "\.(html|css|js|json|bin)$">
+		Header set Cache-Control "no-cache"
+	</FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+	AddOutputFilterByType DEFLATE text/html text/css text/javascript application/json
+</IfModule>

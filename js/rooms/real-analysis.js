@@ -1,5 +1,3 @@
-// Partial sums of Σ n^{-s} and Σ (−1)^{n+1} n^{-s} at the height of this room.
-
 import { site, stage, button, choice, slider, controls, readout, count } from '../site.js';
 
 const MAX = 100000;
@@ -10,7 +8,6 @@ export default function mount(root, { gamma }) {
   let eps = 0.2;
   let sums = null;
 
-  /** Both sequences of running totals, computed once. */
   function partial() {
     if (sums) return sums[+alternating];
     sums = [0, 1].map((alt) => {
@@ -24,7 +21,6 @@ export default function mount(root, { gamma }) {
     return sums[+alternating];
   }
 
-  /** First term after which no running total leaves the disc of radius ε. */
   function threshold() {
     const { x, y } = partial();
     let k = MAX;
@@ -68,7 +64,6 @@ export default function mount(root, { gamma }) {
       for (let k = from; k <= n; k++) ctx.fillRect(X(x[k]) - r, Y(y[k]) - r, 2 * r, 2 * r);
       ctx.globalAlpha = 1;
 
-      // The latest total.
       ctx.beginPath();
       ctx.arc(X(x[n]), Y(y[n]), 5, 0, 2 * Math.PI);
       ctx.fill();

@@ -1,11 +1,7 @@
-// A sieve and trial division race for the primes up to N. Both get the same
-// number of operations per frame, so the distance between them is real.
-
 import { site, stage, button, slider, controls, readout, count, el, reduced } from '../site.js';
 
 const SIZES = [400, 1000, 2500, 5000, 10000];
 
-/** One crossing-out per step. */
 function* sieve(N, cell) {
   for (let p = 2; p * p <= N; p++) {
     if (cell[p] === 2) continue;
@@ -14,7 +10,6 @@ function* sieve(N, cell) {
   for (let k = 2; k <= N; k++) if (cell[k] !== 2) cell[k] = 1;
 }
 
-/** One division per step. */
 function* trial(N, cell) {
   for (let k = 2; k <= N; k++) {
     let prime = true;

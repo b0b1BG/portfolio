@@ -1,12 +1,8 @@
-// A line through points, with every error drawn as a real square, and the same
-// line handed some data about primes.
-
 import { site, stage, button, choice, controls, slider, readout, exhibits, grips, loop, count, MONO, el } from '../site.js';
 
 const N = 9;
 const START = [[0.08, 0.2], [0.17, 0.34], [0.27, 0.25], [0.38, 0.45], [0.5, 0.42], [0.6, 0.6], [0.71, 0.55], [0.82, 0.74], [0.92, 0.7]];
 
-/** Least squares with one weight per point: [slope, intercept]. */
 export function fit(points, weights) {
   let s = 0; let sx = 0; let sy = 0;
   points.forEach(([x, y], i) => { const w = weights ? weights[i] : 1; s += w; sx += w * x; sy += w * y; });
@@ -32,7 +28,6 @@ function dragging(root, { loss, isOpen }, isNow) {
           ctx.strokeStyle = site.one; ctx.lineWidth = 3; ctx.globalAlpha = 0.85;
           ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + e); ctx.stroke();
         } else {
-          // Grow the square away from the line's slope, so it rarely covers it.
           const side = Math.abs(e); const left = line[0] * e > 0 ? x - side : x;
           ctx.fillStyle = ctx.strokeStyle = site.one;
           ctx.globalAlpha = 0.24; ctx.fillRect(left, Math.min(y, y + e), side, side);
@@ -53,8 +48,6 @@ function dragging(root, { loss, isOpen }, isNow) {
     move(i, x, y) { points[i] = [x / view.w, 1 - y / view.h]; wake(); },
   });
 
-  // The line walks a fifth of the way to the best one each frame. For plain
-  // distances, points far from the line are weighted down and it is solved again.
   let calm = 0;
   const train = loop(() => {
     const goal = fit(points, absolute ? points.map((p) => 1 / Math.max(Math.abs(off(p)), 1e-4)) : null);
@@ -79,11 +72,8 @@ function dragging(root, { loss, isOpen }, isNow) {
   return { open: wake };
 }
 
-// ---- primes -----------------------------------------------------------------
-
 const MOST = 1e6;
 let pi = null;
-/** How many primes there are up to x, for every x. */
 function primeCount() {
   if (pi) return pi;
   const cut = new Uint8Array(MOST + 1); pi = new Uint32Array(MOST + 1);

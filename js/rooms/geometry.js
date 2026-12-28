@@ -1,6 +1,3 @@
-// Bends the page's own scrollbar. The drawing happens in rail.js; this room
-// only decides how far, how close, and where on screen.
-
 import { site, stage, button, slider, controls, readout, el, reduced, smooth } from '../site.js';
 
 export default function mount(root, { rail, invalidate, isOpen }) {
@@ -23,7 +20,6 @@ export default function mount(root, { rail, invalidate, isOpen }) {
       if (zoom < 1.3) { ctx.fillText('2', x + 2 * r * zoom + 12, y + 5); ctx.fillText('t = 0', x + 2 * r * zoom + 12, y + 22); }
     },
   });
-  // Zero sits at the left. Radius 1 of the circle is r pixels.
   const spot = (w, h) => { const r = Math.min(h * 0.44, (w - 130) / 2.1); return { x: Math.max(62, w / 2 - r), y: h / 2 + smooth(1, 20, zoom) * h * 0.36, r }; };
 
   const row = controls(root);
@@ -59,8 +55,8 @@ export default function mount(root, { rail, invalidate, isOpen }) {
     z.value = Math.log(zoom) / Math.log(90);
     out.replaceChildren(...(bend === 0 ? ['A straight line is a circle through infinity.']
       : bend < 1 ? [`Turned ${Math.round(bend * 180)}° of 180°. Still a circle.`]
-        : zoom < 5 ? ['This is 1/s. The whole line is one circle of radius 1, and all fifteen rooms crowd beside 0, because 1/s is small when t is large.']
-          : ['Closer in, the fifteen rooms sit about 1/t away from zero. Follow any of them.']));
+        : zoom < 5 ? ['This is 1/s. The whole line is one circle of radius 1, and all the rooms crowd beside 0, because 1/s is small when t is large.']
+          : ['Closer in, the rooms sit about 1/t away from zero. Follow any of them.']));
     plot.redraw();
     invalidate();
   }
@@ -68,14 +64,12 @@ export default function mount(root, { rail, invalidate, isOpen }) {
   update();
 
   return {
-    /** Called every frame with how settled this room is, 0 to 1. */
     frame(settled) {
       const amount = isOpen() || settled > 0 ? bend * settled : 0;
       if (!amount && sent === '0') return;
       const box = plot.canvas.getBoundingClientRect();
       const s = spot(box.width, box.height);
       rail.setBend(amount, amount < 0.98 ? 1 + (zoom - 1) * settled : zoom, { x: box.left + s.x, y: box.top + s.y, r: s.r, floor: box.bottom,
-        // Stacked layouts put the controls above the drawing.
         ceiling: root.closest('.room').clientWidth < 860 ? box.top : 0 });
       sent = String(amount);
     },

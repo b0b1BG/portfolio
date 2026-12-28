@@ -1,6 +1,3 @@
-// A 1 → 32 → 32 → 2 network with tanh, trained here by Adam to predict ζ(½ + it)
-// from t. No library: forward and backward passes are written out below.
-
 import { zeta } from '../zeta.js';
 import { site, stage, button, slider, controls, readout, exhibits, count, el, gauss, loop, clamp, mix, reduced, MONO } from '../site.js';
 
@@ -8,23 +5,18 @@ const T0 = 49; const T1 = 62;
 const LIMIT = 3000;
 const minus = (s) => s.replace('-', '−');
 
-/**
- * `width` neurons in each hidden layer, reading t between `from` and `to`.
- * `spread` is how sharp the first layer starts out.
- */
 export function createNet({ width: H = 32, from = T0, to = T1, spread = 9 } = {}) {
-  const sizes = [H, H, H * H, H, 2 * H, 2];   // W1 b1 W2 b2 W3 b3
+  const sizes = [H, H, H * H, H, 2 * H, 2];
   const P = sizes.map((n) => new Float64Array(n));
   const G = sizes.map((n) => new Float64Array(n));
   const m1 = sizes.map((n) => new Float64Array(n)); const m2 = sizes.map((n) => new Float64Array(n));
   const rnd = () => 2 * Math.random() - 1;
-  // Wide first-layer weights, so the units start out covering the interval.
   P[0].forEach((_, i) => { P[0][i] = spread * rnd(); P[1][i] = spread * rnd(); });
   P[2].forEach((_, i) => { P[2][i] = rnd() * Math.sqrt(3 / H); });
   P[4].forEach((_, i) => { P[4][i] = 0.3 * rnd() * Math.sqrt(3 / H); });
   const h1 = new Float64Array(H); const h2 = new Float64Array(H); const y = new Float64Array(2);
   const d1 = new Float64Array(H); const d2 = new Float64Array(H); const e = new Float64Array(2);
-  const on = new Uint8Array(H).fill(1);       // neurons of the last hidden layer that are switched on
+  const on = new Uint8Array(H).fill(1);
   let steps = 0;
 
   function forward(t) {
@@ -43,7 +35,6 @@ export function createNet({ width: H = 32, from = T0, to = T1, spread = 9 } = {}
     return x;
   }
 
-  /** Send one example's error back, adding to the gradient. Returns its loss. */
   function backward(x, a, b) {
     e[0] = y[0] - a; e[1] = y[1] - b;
     for (let i = 0; i < H; i++) {
@@ -62,7 +53,6 @@ export function createNet({ width: H = 32, from = T0, to = T1, spread = 9 } = {}
     return e[0] ** 2 + e[1] ** 2;
   }
 
-  /** Move every number a little. `decay` pulls the weights, not the biases, towards zero. */
   function update(n, decay) {
     steps++;
     const rate = 0.006 / (1 + steps / 2500);
@@ -81,10 +71,8 @@ export function createNet({ width: H = 32, from = T0, to = T1, spread = 9 } = {}
     size: sizes.reduce((a, b) => a + b),
     predict(t) { forward(t); return [y[0], y[1]]; },
     loss(data) { let s = 0; for (const [t, a, b] of data) { forward(t); s += (y[0] - a) ** 2 + (y[1] - b) ** 2; } return s / data.length; },
-    /** Look at one example without learning from it yet. */
     probe(t, a, b) { G.forEach((g) => g.fill(0)); return backward(forward(t), a, b); },
     update,
-    /** One full-batch step. Returns the mean squared error before it. */
     train(data, decay = 0) {
       G.forEach((g) => g.fill(0));
       let loss = 0;
@@ -102,8 +90,6 @@ export const samples = (from, to) => {
 };
 
 const legend = (...items) => el('p', { class: 'readout' }, ...items.map(([colour, text]) => el('span', { class: 'key', style: `--c:var(--${colour});margin-right:1.4em` }, text)));
-
-// ---- the curve, and what is inside ------------------------------------------
 
 function predicting(root, { gamma, isOpen, loss }, isNow) {
   let net = createNet(); let seen = gamma; let hover = null; let error = null;
@@ -163,7 +149,6 @@ function predicting(root, { gamma, isOpen, loss }, isNow) {
   });
   const out = readout(root);
 
-  // The last hidden layer. The prediction is a weighted sum of these shapes.
   root.append(el('h3', { style: 'margin-top:.9rem' }, 'Inside: 32 neurons and the shape each has learned. Press one to switch it off.'));
   const grid = el('div', { class: 'neurons' }); root.append(grid);
   const inside = Array.from({ length: net.H }, (_, i) => {
@@ -179,7 +164,6 @@ function predicting(root, { gamma, isOpen, loss }, isNow) {
     net.on.set(off);
     inside.forEach((b, i) => {
       const c = b.firstChild.getContext('2d'); c.clearRect(0, 0, 116, 68);
-      // Brighter means it counts for more in the answer.
       const say = Math.hypot(net.P[4][i], net.P[4][net.H + i]);
       c.globalAlpha = clamp(0.35 + say, 0.35, 1); c.strokeStyle = site.fg; c.lineWidth = 2.4; c.lineJoin = 'round';
       c.beginPath(); shapes[i].forEach((v, k) => c.lineTo(2 + k * 2, 34 - v * 29)); c.stroke();
@@ -208,8 +192,6 @@ function predicting(root, { gamma, isOpen, loss }, isNow) {
   });
   measure(); peek();
 }
-
-// ---- overfitting on purpose -------------------------------------------------
 
 export const FEW = { from: 50, to: 54, points: 11, noise: 0.35 };
 
@@ -255,8 +237,6 @@ function overfitting(root, { isOpen, loss }, isNow) {
   gather(); fresh(); say();
   return { open() { if (net.steps < 2500 || net.steps < goal) begin(); } };
 }
-
-// ---- backpropagation in slow motion -----------------------------------------
 
 function slowly(root, { isOpen, loss }, isNow) {
   const W = 5; let net; let phase = 0; let example; let cost = 0; let began = 0; let k = 1; let rounds = 0;
@@ -323,7 +303,7 @@ function slowly(root, { isOpen, loss }, isNow) {
   function say() {
     text.textContent = PHASES[phase];
     out.textContent = `Round ${count(rounds + 1)}, t = ${example[0].toFixed(1)}. Error on this example: ${Math.sqrt(cost).toFixed(2)}. On all of them: ${Math.sqrt(net.loss(data)).toFixed(2)}.`;
-    net.probe(...example);   // measuring every example moved the neurons, so put this one back
+    net.probe(...example);
   }
   function fresh() { net = createNet({ width: W, from: 50, to: 54, spread: 3 }); phase = 0; k = 1; rounds = 0; loss.clear(); next(); }
   fresh(); say();
